@@ -1,0 +1,140 @@
+/* =====================================================================
+   Padrão visual MCS Brasil — v1.0.0
+   Mesmo arquivo em todos os sistemas internos (Central de Ocorrências,
+   Análise de Mercado, Pedidos & NF / Etiquetas, Bot de perguntas,
+   Backup Tiny, Recriação de anúncios). Base: identidade da Central de
+   Ocorrências (atendimento.mcs.ind.br).
+
+   Como usar numa página:
+     <link rel="icon" type="image/png" href="/favicon.png">
+     <link rel="stylesheet" href="/mcs-tema.css">     (ANTES do <style> da página)
+     <header class="mcs-topo">
+       <a class="mcs-logo" href="/"><img src="/logo.png" alt="MCS Brasil"></a>
+       <span class="mcs-sistema">Nome do sistema <small>v1</small></span>
+       <nav class="mcs-menu">...</nav>
+       <div class="mcs-topo-dir">...</div>
+     </header>
+
+   Para mudar a cara de TODOS os sistemas, mude só as variáveis abaixo
+   (e copie este arquivo para os outros repositórios).
+   ===================================================================== */
+
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url("/fonts/dm-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url("/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-display: swap; src: url("/fonts/dm-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 600; font-display: swap; src: url("/fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url("/fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* Marca */
+  --mcs-laranja: #f55000;        /* laranja do logo: destaques, barras, foco */
+  --mcs-marca: #c73e00;          /* botões e links (texto branco passa no contraste) */
+  --mcs-marca-escura: #9e3000;   /* hover */
+  --mcs-marca-clara: #ffede2;    /* aba ativa, fundos de destaque */
+
+  /* Superfícies e texto */
+  --mcs-fundo: #f6f1ec;
+  --mcs-cartao: #ffffff;
+  --mcs-cartao-2: #faf6f2;       /* cartão dentro de cartão, cabeçalho de tabela */
+  --mcs-texto: #231a15;
+  --mcs-suave: #6b5e56;
+  --mcs-borda: #eadfd6;
+  --mcs-campo: #d9cabd;          /* borda de campos e botões secundários */
+
+  /* Situações (texto escuro sobre fundo claro) */
+  --mcs-ok: #1e7d4f;      --mcs-ok-claro: #e3f4ea;
+  --mcs-aviso: #8a5a00;   --mcs-aviso-claro: #fff1cc;
+  --mcs-erro: #b3261e;    --mcs-erro-claro: #fdecea;
+  --mcs-info: #1f4a85;    --mcs-info-claro: #e3ecf8;
+
+  /* Forma */
+  --mcs-raio: 14px;
+  --mcs-raio-p: 8px;
+  --mcs-sombra: 0 1px 2px rgba(35, 26, 21, .05);
+  --mcs-fonte: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mcs-titulo: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+
+  /* Nomes antigos usados pelos painéis (para não reescrever cada página) */
+  --bg: var(--mcs-fundo);
+  --panel: var(--mcs-cartao);
+  --panel-2: var(--mcs-cartao-2);
+  --border: var(--mcs-borda);
+  --text: var(--mcs-texto);
+  --text-dim: var(--mcs-suave);
+  --accent: var(--mcs-marca);
+  --accent-2: var(--mcs-marca-escura);
+  --green: var(--mcs-ok);
+  --red: var(--mcs-erro);
+  --yellow: var(--mcs-aviso);
+}
+
+/* Base */
+html { color-scheme: light; accent-color: var(--mcs-marca); }
+body {
+  margin: 0;
+  font-family: var(--mcs-fonte);
+  background: var(--mcs-fundo);
+  color: var(--mcs-texto);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--mcs-laranja) 50%, transparent); outline-offset: 2px; }
+::selection { background: var(--mcs-marca-clara); }
+
+/* ---------- Topo padrão (logo + nome do sistema + menu) ---------- */
+.mcs-topo {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+  padding: 10px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--mcs-borda);
+  box-shadow: inset 0 3px 0 var(--mcs-laranja);
+}
+.mcs-topo .mcs-logo { display: block; line-height: 0; flex: none; }
+.mcs-topo .mcs-logo img { height: 36px; width: auto; display: block; }
+.mcs-topo .mcs-sistema {
+  font-family: var(--mcs-titulo); font-weight: 600; font-size: 1.05rem; color: var(--mcs-texto);
+  padding-left: 16px; border-left: 1px solid var(--mcs-borda); line-height: 1.2; white-space: nowrap;
+}
+.mcs-topo .mcs-sistema small { font-family: var(--mcs-fonte); font-weight: 500; font-size: .75rem; color: var(--mcs-suave); margin-left: 6px; }
+.mcs-menu { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mcs-menu > a, .mcs-menu > button, .mcs-aba {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 12px; border-radius: 10px;
+  background: transparent; border: 0; color: var(--mcs-texto);
+  font: 500 14px/1 var(--mcs-fonte); text-decoration: none; cursor: pointer;
+}
+.mcs-menu > a:hover, .mcs-menu > button:hover, .mcs-aba:hover { background: var(--mcs-fundo); color: var(--mcs-texto); }
+.mcs-menu > .ativo, .mcs-menu > [aria-current="page"], .mcs-aba.ativo {
+  background: var(--mcs-marca-clara); color: var(--mcs-marca-escura); font-weight: 700;
+}
+.mcs-topo-dir { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--mcs-suave); }
+
+/* ---------- Peças reutilizáveis ---------- */
+.mcs-cartao { background: var(--mcs-cartao); border: 1px solid var(--mcs-borda); border-radius: var(--mcs-raio); padding: 18px 20px; box-shadow: var(--mcs-sombra); }
+.mcs-titulo { font-family: var(--mcs-titulo); font-weight: 700; letter-spacing: -.01em; }
+
+.mcs-btn, button.mcs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1.5px solid transparent;
+  background: var(--mcs-marca); color: #fff; font: 700 13px/1 var(--mcs-fonte); cursor: pointer; text-decoration: none;
+}
+.mcs-btn:hover { background: var(--mcs-marca-escura); color: #fff; }
+.mcs-btn.sec { background: #fff; color: var(--mcs-texto); border-color: var(--mcs-campo); }
+.mcs-btn.sec:hover { background: var(--mcs-fundo); }
+
+.mcs-selo { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--mcs-cartao-2); color: var(--mcs-suave); border: 1px solid var(--mcs-borda); }
+.mcs-selo.ok { background: var(--mcs-ok-claro); color: var(--mcs-ok); border-color: transparent; }
+.mcs-selo.aviso { background: var(--mcs-aviso-claro); color: var(--mcs-aviso); border-color: transparent; }
+.mcs-selo.erro { background: var(--mcs-erro-claro); color: var(--mcs-erro); border-color: transparent; }
+.mcs-selo.info { background: var(--mcs-info-claro); color: var(--mcs-info); border-color: transparent; }
+
+.mcs-kpi { background: var(--mcs-cartao); border: 1px solid var(--mcs-borda); border-top: 4px solid var(--mcs-laranja); border-radius: var(--mcs-raio); padding: 12px 16px; }
+.mcs-kpi b { display: block; font-family: var(--mcs-titulo); font-size: 1.9rem; line-height: 1.15; }
+
+@media (max-width: 720px) {
+  .mcs-topo { position: static; padding: 8px 14px; gap: 8px 12px; }
+  .mcs-topo .mcs-logo img { height: 28px; }
+  .mcs-topo .mcs-sistema { font-size: .95rem; padding-left: 12px; }
+  .mcs-topo-dir { margin-left: 0; width: 100%; }
+}
+@media print { .mcs-topo { position: static; box-shadow: none; } }
