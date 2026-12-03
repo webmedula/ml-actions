@@ -79,7 +79,7 @@
     aside.className = 'mcs-lateral';
     aside.setAttribute('aria-label', 'Sistemas da MCS');
     var h = '<div class="mcs-lat-topo"><a class="mcs-lat-logo" href="' + esc(link(achar(atual)) || '/') + '"><img src="/logo.png" alt="MCS Brasil" width="500" height="125"></a>' +
-      '<button type="button" class="mcs-lat-recolher" title="Recolher o menu" aria-label="Recolher o menu">' + icone('recolher') + '</button></div><nav class="mcs-lat-nav">';
+      '<button type="button" class="mcs-lat-recolher" title="Recolher o menu" aria-label="Recolher o menu">' + icone('recolher') + '</button></div><div class="mcs-lat-nav" role="navigation">';
     SISTEMAS.forEach(function (g) {
       h += '<div class="mcs-lat-grupo">' + esc(g.grupo) + '</div>';
       g.itens.forEach(function (it) {
@@ -91,7 +91,7 @@
         if (ativo && seletorSecoes) h += '<div class="mcs-lat-secoes" id="mcs-lat-secoes"></div>';
       });
     });
-    h += '</nav><div class="mcs-lat-pe">MCS Brasil · sistemas internos</div>';
+    h += '</div><div class="mcs-lat-pe">MCS Brasil · sistemas internos</div>';
     aside.innerHTML = h;
     document.body.insertBefore(aside, document.body.firstChild);
 
@@ -140,7 +140,6 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'mcs-lat-sub';
-      b.textContent = (aba.textContent || '').replace(/\s+/g, ' ').trim();
       b.addEventListener('click', function () {
         aba.click();
         document.body.classList.remove('mcs-lateral-aberta');
@@ -152,12 +151,16 @@
       abas.forEach(function (aba, i) {
         var on = aba.classList.contains('active') || aba.classList.contains('ativo') || aba.classList.contains('ativa') || aba.getAttribute('aria-current') === 'page';
         botoes[i].classList.toggle('ativo', on);
+        // texto e contadores da aba (sem os ids, para a página continuar achando os dela)
+        var copia = aba.cloneNode(true);
+        Array.prototype.forEach.call(copia.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+        if (botoes[i].innerHTML !== copia.innerHTML) botoes[i].innerHTML = copia.innerHTML;
         botoes[i].hidden = aba.hidden || aba.style.display === 'none' || aba.classList.contains('oculto');
       });
     }
     sincronizar();
     var obs = new MutationObserver(sincronizar);
-    abas.forEach(function (aba) { obs.observe(aba, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-current'] }); });
+    abas.forEach(function (aba) { obs.observe(aba, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-current'], childList: true, subtree: true, characterData: true }); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar);

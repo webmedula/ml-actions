@@ -213,3 +213,4 @@ body.mcs-lateral-recolhida .mcs-abas-no-menu { display: flex !important; }
   body.mcs-com-lateral .mcs-topo .mcs-sistema { font-size: 1.05rem; }
 }
 @media print { .mcs-lateral, .mcs-abrir-menu { display: none; } body.mcs-com-lateral { padding-left: 0; } }
+.mcs-lat-sub .contador, .mcs-lat-sub [class*="contador"] { margin-left: 6px; }
