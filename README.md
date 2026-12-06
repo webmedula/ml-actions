@@ -1,5 +1,7 @@
 # ml-actions
 
+> **v27 (2026-12-06):** botão **"Perguntar à IA"** no pé do menu lateral (`mcs-menu.js` v2.1.1; visual no `mcs-tema.css`). Abre ao lado o chat do Gerente IA, que sabe em que tela você está, explica a tela e dá dicas com os dados. Login do chat = e-mail e senha da Central de Ocorrências. Nada muda no funcionamento deste serviço.
+
 > **v23 (2026-11-15): a adesão a promoções saiu daqui.** Ela já existia na aba Promoções do ml-analytics (v39+),
 > que mostra o "você recebe" e a promoção em vigor ao lado. Ter dois botões para a mesma escrita no ML confundia.
 > As rotas `/api/promocoes/:itemId`, `/api/promocoes/simular` e `/api/promocoes/aderir` foram removidas; fica só

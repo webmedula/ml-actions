@@ -1,5 +1,5 @@
 /* =====================================================================
-   Menu lateral MCS Brasil — v2.0.0
+   Menu lateral MCS Brasil — v2.1.1
    O mesmo arquivo em todos os sistemas. Monta, do lado esquerdo, a lista
    de todos os sistemas da MCS, com o sistema aberto destacado e as telas
    dele logo abaixo.
@@ -23,6 +23,14 @@
 
    Para incluir um sistema novo ou trocar um endereço: mude só SISTEMAS
    e copie este arquivo para os outros repositórios.
+
+   v2.1.0: botão "Perguntar à IA" no pé do menu (e redondo no canto, no
+   celular). Abre, do lado direito, o chat do Gerente IA (URL_IA/chat),
+   que sabe em que tela a pessoa está. O login do chat é o mesmo da
+   Central de Ocorrências. URL_IA vazio = botão some.
+   v2.1.1: o visual do botão e do painel do chat fica no mcs-tema.css
+   (a CSP da Central bloqueia estilo criado por script); botão no
+   mesmo formato dos itens do menu.
    ===================================================================== */
 (function () {
   'use strict';
@@ -32,6 +40,9 @@
   var URL_PEDIDOS = 'https://nf.mcs.ind.br';
 
   var URL_ANALISE = 'https://analytics.mcs.ind.br/';
+
+  // Gerente IA: onde mora o chat do botão "Perguntar à IA". Vazio = sem botão.
+  var URL_IA = 'https://gerente.mcs.ind.br';
 
   var SISTEMAS = [
     { grupo: 'Atendimento', itens: [
@@ -85,7 +96,9 @@
     play: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9v6l5-3z"/>',
     ponto: '<circle cx="12" cy="12" r="2.5"/>',
     recolher: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
-    abrir: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+    abrir: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    ia: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
+    fechar: '<path d="M6 6l12 12M18 6L6 18"/>'
   };
   function icone(nome) {
     return '<svg class="mcs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONES[nome] || ICONES.ponto) + '</svg>';
@@ -136,7 +149,9 @@
         n++;
       });
     });
-    h += '</div><div class="mcs-lat-pe">MCS Brasil · sistemas internos</div>';
+    h += '</div>';
+    if (URL_IA) h += '<div class="mcs-lat-ia-caixa"><button type="button" class="mcs-lat-ia" data-nome="Perguntar à IA" title="Tire dúvidas sobre esta tela e peça dicas da operação" aria-expanded="false">' + icone('ia') + '<span class="mcs-lat-txt">Perguntar à IA</span></button></div>';
+    h += '<div class="mcs-lat-pe">MCS Brasil · sistemas internos</div>';
     aside.innerHTML = h;
     var estilo = document.createElement('style');
     estilo.textContent = '.mcs-lateral [hidden]{display:none!important}';
@@ -170,6 +185,85 @@
     }
 
     if (seletorSecoes) espelharSecoes();
+    if (URL_IA) montarIA(aside);
+  }
+
+  // ---------- Perguntar à IA (v2.1.0) ----------
+  // Painel do lado direito com o chat do Gerente IA num iframe. O chat recebe a tela aberta
+  // (sistema#aba e o nome dela) para explicar aquela tela e puxar os dados certos.
+  var NOMES_IA = { analytics: 'Análise de Mercado', ocorrencias: 'Central de Ocorrências', bot: 'Perguntas do ML', actions: 'Recriar anúncios', pedidos: 'Pedidos & NF', etiquetas: 'Etiquetas', dashboard: 'Dashboard', backup: 'Backup Tiny' };
+  function telaAtual() {
+    var aba = '', nome = '';
+    var ativo = document.querySelector('.mcs-lat-sub.ativo, .mcs-lat-item.ativo[data-mcs-aba]');
+    if (ativo) {
+      aba = ativo.getAttribute('data-mcs-aba') || '';
+      nome = (ativo.getAttribute('data-nome') || ativo.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!aba && seletorSecoes) {
+        // aba espelhada sem item solto: acha o data-aba / id da aba original pelo texto
+        var abas = document.querySelectorAll(seletorSecoes);
+        for (var i = 0; i < abas.length; i++) {
+          if ((abas[i].textContent || '').replace(/\s+/g, ' ').trim() === nome) { aba = abas[i].getAttribute('data-aba') || abas[i].getAttribute('data-tab') || abas[i].id || ''; break; }
+        }
+      }
+    }
+    if (!aba && /^#[a-z0-9_-]+$/i.test(location.hash)) aba = location.hash.slice(1);
+    var sistema = NOMES_IA[atual] || achar(atual).nome || atual;
+    return { tela: atual + (aba ? '#' + aba : ''), nome: sistema + (nome && nome !== sistema ? ' › ' + nome : ''), caminho: location.pathname };
+  }
+
+  function montarIA(aside) {
+
+    var painel = document.createElement('div');
+    painel.className = 'mcs-ia';
+    painel.setAttribute('role', 'dialog');
+    painel.setAttribute('aria-label', 'Assistente da MCS');
+    painel.innerHTML = '<div class="mcs-ia-topo">' + icone('ia') + '<strong>Assistente MCS</strong><button type="button" class="mcs-ia-fechar" aria-label="Fechar o assistente" title="Fechar">' + icone('fechar') + '</button></div>';
+    document.body.appendChild(painel);
+
+    var bolha = document.createElement('button');
+    bolha.type = 'button';
+    bolha.className = 'mcs-ia-bolha';
+    bolha.setAttribute('aria-label', 'Perguntar à IA');
+    bolha.innerHTML = icone('ia');
+    document.body.appendChild(bolha);
+
+    var frame = null, ultimaTela = '';
+    function avisarTela() {
+      if (!frame || !frame.contentWindow) return;
+      var t = telaAtual();
+      if (t.tela + t.nome === ultimaTela) return;
+      ultimaTela = t.tela + t.nome;
+      try { frame.contentWindow.postMessage({ tipo: 'mcs-tela', tela: t.tela, nome: t.nome, caminho: t.caminho }, URL_IA); } catch (e) { /* chat ainda carregando */ }
+    }
+    function abrir() {
+      var t = telaAtual();
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.title = 'Chat com o assistente da MCS';
+        frame.src = URL_IA + '/chat?embed=1&tela=' + encodeURIComponent(t.tela) + '&nome=' + encodeURIComponent(t.nome);
+        frame.addEventListener('load', function () { ultimaTela = ''; avisarTela(); });
+        painel.appendChild(frame);
+        ultimaTela = t.tela + t.nome;
+      } else avisarTela();
+      document.body.classList.add('mcs-ia-aberta');
+      document.body.classList.remove('mcs-lateral-aberta');
+      aside.querySelector('.mcs-lat-ia').setAttribute('aria-expanded', 'true');
+      setTimeout(function () { try { frame.focus(); } catch (e) { /* nada */ } }, 220);
+    }
+    function fechar() { document.body.classList.remove('mcs-ia-aberta'); aside.querySelector('.mcs-lat-ia').setAttribute('aria-expanded', 'false'); }
+    aside.querySelector('.mcs-lat-ia').addEventListener('click', function () {
+      if (document.body.classList.contains('mcs-ia-aberta')) fechar(); else abrir();
+    });
+    bolha.addEventListener('click', abrir);
+    painel.querySelector('.mcs-ia-fechar').addEventListener('click', fechar);
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.body.classList.contains('mcs-ia-aberta')) fechar(); });
+    // trocou de aba com o chat aberto: o chat passa a falar desta tela
+    document.addEventListener('click', function () { setTimeout(avisarTela, 150); }, true);
+    window.addEventListener('hashchange', function () { setTimeout(avisarTela, 150); });
+    // o chat pede para fechar (botão dele no celular)
+    window.addEventListener('message', function (ev) {
+      if (ev.origin === URL_IA && ev.data && ev.data.tipo === 'mcs-ia-fechar') fechar();
+    });
   }
 
   function achar(id) {
